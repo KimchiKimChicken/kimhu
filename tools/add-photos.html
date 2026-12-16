@@ -148,7 +148,7 @@
   const remove = async path => { try { await (await dirOf(path)).removeEntry(path.split("/").pop()); } catch (e) {} };
   const evalVar = (text, name) => { try { return new Function(text + "\n;return typeof " + name + " !== 'undefined' ? " + name + " : undefined;")(); } catch (e) { return undefined; } };
 
-  let site = { photos: [], stories: [], sizes: {}, placesNl: {}, photosText: "", storiesText: null, sizesText: null, files: new Set() };
+  let site = { photos: [], stories: [], sizes: {}, placesNl: {}, groups: [], photosText: "", storiesText: null, sizesText: null, files: new Set() };
   const loadSite = async () => {
     const photosText = await readText("content/photos.js");
     if (photosText == null) throw new Error("no-photos-js");
@@ -160,6 +160,9 @@
     site.sizes = site.sizesText ? (evalVar(site.sizesText, "PHOTO_SIZES") || {}) : {};
     const tr = await readText("content/translations.js");
     site.placesNl = tr ? (evalVar(tr, "PLACE_NAMES_NL") || {}) : {};
+    const st = await readText("content/settings.js");
+    const S = st ? (evalVar(st, "SITE") || {}) : {};
+    site.groups = Array.isArray(S.groups) ? S.groups.filter(g => g && g.name).map(g => String(g.name)) : [];
     site.files = new Set();
     try { for await (const [name, h] of (await root.getDirectoryHandle("photos", { create: true })).entries()) if (h.kind === "file") site.files.add(name.toLowerCase()); } catch (e) {}
   };
@@ -197,9 +200,9 @@
     for (const a of L) for (const b of L) { const n = dn.of(a + b); if (n && !/^(Unknown|European Union|Eurozone|United Nations|world)$/i.test(n)) COUNTRY_NAMES.push(n); }
   } catch (e) {}
   const EXTRA_OK = ["USA", "UK", "England", "Scotland", "Wales", "Northern Ireland", "Holland", "Czech Republic", "South Korea", "North Korea", "Türkiye", "Turkey", "Ivory Coast", "UAE", "Vatican City", "Faroe Islands", "Bosnia and Herzegovina", "North Macedonia", "Eswatini", "Burma", "Cape Verde"];
-  const knownCountry = c => { const f = fold(c).trim(); return !!f && (COUNTRY_NAMES.some(n => fold(n) === f) || EXTRA_OK.some(n => fold(n) === f) || site.photos.some(p => fold(p.country) === f)); };
+  const knownCountry = c => { const f = fold(c).trim(); return !!f && (COUNTRY_NAMES.some(n => fold(n) === f) || EXTRA_OK.some(n => fold(n) === f) || site.groups.some(n => fold(n) === f) || site.photos.some(p => fold(p.country) === f)); };
   const fillLists = () => {
-    const used = [...new Set(site.photos.map(p => p.country).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+    const used = [...new Set(site.groups.concat(site.photos.map(p => p.country).filter(Boolean)))].sort((a, b) => a.localeCompare(b));
     const rest = [...new Set(COUNTRY_NAMES)].filter(n => !used.includes(n)).sort((a, b) => a.localeCompare(b));
     let dl = $("countries") || document.body.appendChild(Object.assign(document.createElement("datalist"), { id: "countries" }));
     dl.innerHTML = used.concat(rest).map(n => `<option value="${esc(n)}">`).join("");
@@ -278,7 +281,7 @@
         <button class="remove" type="button">Remove this photo</button>
       </div>
       <div class="fields">
-        <label>Country *<input type="text" name="country" list="countries" autocomplete="off" placeholder="e.g. Japan"><span class="hint" data-h="country"></span></label>
+        <label>Country or group *<input type="text" name="country" list="countries" autocomplete="off" placeholder="e.g. Japan or Home"><span class="hint" data-h="country"></span></label>
         <label>Place<input type="text" name="place" autocomplete="off" placeholder="e.g. Kyoto"><span class="hint" data-h="place"></span></label>
         <label>Year *<input type="number" name="year" min="1900" max="${new Date().getFullYear() + 1}" value="${it.year}"><span class="hint">${it.camYear ? "From the camera date — change it if needed." : "From the file date — please check."}</span></label>
         <label>Title (optional)<input type="text" name="title" autocomplete="off" placeholder="Shown with the photo"><span class="hint"></span></label>
