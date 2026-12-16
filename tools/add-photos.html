@@ -87,6 +87,23 @@
   .mcard.gone .opts{pointer-events:none}
   .mcard.gone .del{opacity:1}
   .mcard.changed{border-color:var(--ink)}
+  .mcard .crop{margin:0 10px 8px;min-height:36px;padding:4px 12px;font-size:13px;justify-content:center}
+  /* crop position window */
+  .fx{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px}
+  .fx-in{background:var(--bg);border-radius:8px;max-width:1040px;width:100%;max-height:calc(100vh - 32px);overflow:auto;padding:20px;display:grid;gap:16px}
+  .fx-head{display:flex;justify-content:space-between;gap:12px;align-items:start;flex-wrap:wrap}
+  .fx-head h2{margin:0}
+  .fx-body{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px;align-items:start}
+  @media (max-width:760px){.fx-body{grid-template-columns:1fr}}
+  .fx-pic{position:relative;cursor:crosshair;user-select:none;background:var(--tile)}
+  .fx-pic img{display:block;width:100%;height:auto;max-height:62vh;object-fit:contain}
+  .fx-prev{display:grid;gap:12px}
+  .fx-prev figure{margin:0}
+  .fx-prev figcaption{font-size:13px;color:var(--muted);margin-bottom:4px}
+  .fx-prev .box{overflow:hidden;background:var(--tile);border-radius:2px}
+  .fx-prev .box img{width:100%;height:100%;object-fit:cover;display:block}
+  .fx-prev .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .fx-foot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
   .done ul{margin:8px 0 14px;padding-left:20px}
 </style>
 </head>
@@ -518,8 +535,8 @@
 
   const SAMPLES = ["netherlands-rotterdam-1", "netherlands-amsterdam-1", "netherlands-kinderdijk-1", "japan-kyoto-1", "japan-tokyo-1", "japan-osaka-1", "italy-rome-1", "italy-venice-1", "portugal-lisbon-1", "portugal-porto-1", "norway-lofoten-1", "norway-bergen-1", "norway-tromso-1"].map(n => "photos/" + n + ".jpg");
   let edits = {};                                   // file → { best, cover, hero, del }
-  const cur = p => ({ best: !!p.best, cover: !!p.cover, hero: !!p.hero, del: false, ...(edits[p.file] || {}) });
-  const changed = p => { const e = edits[p.file]; if (!e) return false; return e.del || ["best", "cover", "hero"].some(k => k in e && !!e[k] !== !!p[k]); };
+  const cur = p => ({ best: !!p.best, cover: !!p.cover, hero: !!p.hero, focus: p.focus || "", del: false, ...(edits[p.file] || {}) });
+  const changed = p => { const e = edits[p.file]; if (!e) return false; return e.del || ["best", "cover", "hero"].some(k => k in e && !!e[k] !== !!p[k]) || ("focus" in e && (e.focus || "") !== (p.focus || "")); };
   const urls = {};
   const thumbURL = async p => {
     if (urls[p.file]) return urls[p.file];
@@ -543,13 +560,14 @@
         <div class="mgrid">${byC[c].map(p => {
           const st = cur(p), name = p.file.split("/").pop(), cid = "cov-" + slug(c);
           return `<article class="mcard${st.del ? " gone" : ""}${changed(p) ? " changed" : ""}" data-f="${esc(p.file)}">
-            <div class="th"><img alt="" data-load="${esc(p.file)}"><div class="badges">${st.hero ? "<span>Main photo</span>" : ""}${st.best ? "<span>Showcase</span>" : ""}${st.cover ? "<span>Cover</span>" : ""}${SAMPLES.includes(p.file) ? "<span>Sample</span>" : ""}</div></div>
+            <div class="th"><img alt="" data-load="${esc(p.file)}"${st.focus ? ` style="object-position:${esc(st.focus)}"` : ""}><div class="badges">${st.hero ? "<span>Main photo</span>" : ""}${st.best ? "<span>Showcase</span>" : ""}${st.cover ? "<span>Cover</span>" : ""}${SAMPLES.includes(p.file) ? "<span>Sample</span>" : ""}</div></div>
             <div class="info">${esc(p.place || "—")}${p.year ? " · " + esc(p.year) : ""}<small title="${esc(name)}">${esc(p.title || name)}</small></div>
             <div class="opts">
               <label><input type="checkbox" data-k="best" ${st.best ? "checked" : ""}> Showcase</label>
               <label><input type="radio" name="hero" data-k="hero" ${st.hero ? "checked" : ""}> Main photo</label>
               <label><input type="radio" name="${cid}" data-k="cover" ${st.cover ? "checked" : ""}> Cover of ${esc(c)}</label>
             </div>
+            <button class="crop" type="button">Crop position${st.focus ? " ✓" : ""}</button>
             <button class="del" type="button">${st.del ? "Undo delete" : "Delete"}</button>
           </article>`;
         }).join("")}</div></section>`).join("") : `<p class="muted">${site.photos.length ? "No photos match your search." : "No photos on your website yet."}</p>`;
@@ -567,14 +585,18 @@
     if (k === "hero") {                                     // only one main photo; it is always on Showcase
       site.photos.forEach(x => { if (x !== p && cur(x).hero) setEdit(x.file, "hero", false); });
       setEdit(p.file, "hero", true); setEdit(p.file, "best", true);
+      renderManage(); openCrop(p, "hero"); return;
     }
     if (k === "cover") {                                    // one cover per country
       site.photos.forEach(x => { if (x !== p && x.country === p.country && cur(x).cover) setEdit(x.file, "cover", false); });
       setEdit(p.file, "cover", true);
+      renderManage(); openCrop(p, "cover"); return;
     }
     renderManage();
   });
   $("mList").addEventListener("click", e => {
+    const cb = e.target.closest(".crop");
+    if (cb) { openCrop(site.photos.find(x => x.file === cb.closest(".mcard").dataset.f)); return; }
     const b = e.target.closest(".del"); if (!b) return;
     const f = b.closest(".mcard").dataset.f; const p = site.photos.find(x => x.file === f);
     setEdit(f, "del", !cur(p).del); renderManage();
@@ -611,6 +633,69 @@
     return out;
   };
 
+  /* ---------- crop position window ---------- */
+  const fullURLs = {};
+  const fullURL = async p => {
+    if (fullURLs[p.file]) return fullURLs[p.file];
+    try { const f = await (await fileHandle(p.file)).getFile(); return (fullURLs[p.file] = URL.createObjectURL(f)); } catch (e) { return thumbURL(p); }
+  };
+  async function openCrop(p, why) {
+    if (!p) return;
+    const src = await fullURL(p);
+    let focus = cur(p).focus || "";
+    const w = document.createElement("div"); w.className = "fx"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true");
+    const label = [p.place, p.country].filter(Boolean).join(", ");
+    w.innerHTML = `<div class="fx-in">
+      <div class="fx-head"><div><h2>Crop position</h2>
+        <p class="muted small">${why === "hero" ? "You chose this as your main photo. " : why === "cover" ? "You chose this as the cover of " + esc(p.country) + ". " : ""}Click the part of the photo that should always stay visible when it's cropped.</p></div>
+        <span class="muted small">${esc(label)}</span></div>
+      <div class="fx-body">
+        <div class="fx-pic"><img alt="" src="${src}"><span class="pin" hidden></span></div>
+        <div class="fx-prev">
+          <figure><figcaption>Main photo — computer</figcaption><div class="box" style="aspect-ratio:1.8"><img alt="" src="${src}"></div></figure>
+          <div class="row2">
+            <figure><figcaption>Main photo — phone</figcaption><div class="box" style="aspect-ratio:4/3"><img alt="" src="${src}"></div></figure>
+            <figure><figcaption>Country cover</figcaption><div class="box" style="aspect-ratio:4/5"><img alt="" src="${src}"></div></figure>
+          </div>
+          <p class="muted small" data-note></p>
+        </div>
+      </div>
+      <div class="fx-foot"><button type="button" data-a="reset">Reset to centre</button><button type="button" data-a="cancel">Cancel</button><button type="button" class="primary" data-a="done">Done</button></div>
+    </div>`;
+    document.body.appendChild(w);
+    const pin = w.querySelector(".pin"), pic = w.querySelector(".fx-pic"), img = pic.querySelector("img");
+    const show = () => {
+      w.querySelectorAll(".fx-prev img").forEach(i => { i.style.objectPosition = focus || "50% 50%"; });
+      w.querySelector("[data-note]").textContent = focus ? "Position: " + focus + " (from the left, from the top)" : "Position: centre (default)";
+      const m = /^(\d+)% (\d+)%$/.exec(focus);
+      pin.hidden = !m;
+      if (m) {                                        // place the pin on the image itself (the picture may be letterboxed)
+        const r = img.getBoundingClientRect(), pr = pic.getBoundingClientRect();
+        const k = Math.min(r.width / img.naturalWidth, r.height / img.naturalHeight) || 1;
+        const iw = img.naturalWidth * k, ih = img.naturalHeight * k, ox = (r.width - iw) / 2 + r.left - pr.left, oy = (r.height - ih) / 2 + r.top - pr.top;
+        pin.style.left = (ox + iw * m[1] / 100) + "px"; pin.style.top = (oy + ih * m[2] / 100) + "px";
+      }
+    };
+    img.addEventListener("load", show); show();
+    pic.addEventListener("click", e => {
+      const r = img.getBoundingClientRect();
+      const k = Math.min(r.width / img.naturalWidth, r.height / img.naturalHeight) || 1;
+      const iw = img.naturalWidth * k, ih = img.naturalHeight * k, ox = r.left + (r.width - iw) / 2, oy = r.top + (r.height - ih) / 2;
+      const x = Math.round(Math.min(100, Math.max(0, (e.clientX - ox) / iw * 100))), y = Math.round(Math.min(100, Math.max(0, (e.clientY - oy) / ih * 100)));
+      focus = x + "% " + y + "%"; show();
+    });
+    const close = save => { if (save) { setEdit(p.file, "focus", focus); renderManage(); } w.remove(); document.removeEventListener("keydown", onKey); };
+    const onKey = e => { if (e.key === "Escape") close(false); };
+    document.addEventListener("keydown", onKey);
+    w.addEventListener("click", e => {
+      const a = e.target.closest("[data-a]")?.dataset.a;
+      if (a === "reset") { focus = ""; show(); }
+      if (a === "cancel" || e.target === w) close(false);
+      if (a === "done") close(true);
+    });
+    w.querySelector('[data-a="done"]').focus();
+  }
+
   let lastManage = null;
   $("saveM").addEventListener("click", async () => {
     $("saveM").disabled = true;
@@ -625,6 +710,7 @@
         if (st.del) { gone.push(p); continue; }
         const q = { ...p };
         ["best", "cover", "hero"].forEach(k => { if (st[k]) q[k] = true; else delete q[k]; });
+        if (st.focus) q.focus = st.focus; else delete q.focus;
         keep.push(q);
       }
       // files of deleted photos: keep a copy in memory for Undo, then remove
