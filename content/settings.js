@@ -35,6 +35,9 @@ const SITE = {
                         //  "Allow adding visitor counts on your website" turned on in GoatCounter's settings)
   instagram: "https://www.instagram.com/thegirlcapturingmemories/",  // leave "" to hide
 
+  groups: [
+  { name: "Home", name_nl: "Thuis" }
+], 
   language: "auto",   // "auto" = Dutch for visitors whose browser is in Dutch, otherwise English; or "en" / "nl"
   recent: 6,          // how many photos "Recently added" shows on the Showcase page (0 = hide)
   stories: true       // true = show the Stories page (texts are in stories.js); false = no stories at all
