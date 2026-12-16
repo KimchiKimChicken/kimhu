@@ -23,11 +23,6 @@
    ========================================================= */
 
 const PHOTOS = [
-  // Sample photos — replace these with your own
-  { file: "photos/netherlands-rotterdam-1.jpg",  country: "Netherlands", place: "Rotterdam",  year: 2025, title: "", best: true, cover: true },
-  { file: "photos/netherlands-kinderdijk-1.jpg", country: "Netherlands", place: "Kinderdijk", year: 2023, title: "", best: true },
-  { file: "photos/japan-kyoto-1.jpg",            country: "Japan",       place: "Kyoto",      year: 2024, title: "", best: true, cover: true },
-  { file: "photos/japan-osaka-1.jpg",            country: "Japan",       place: "Osaka",      year: 2024, title: "" },
   { file: "photos/germany-monschau-1.jpg", country: "Germany", place: "Monschau", year: 2022, title: "" },
   { file: "photos/netherlands-limburg-1.jpg", country: "Netherlands", place: "Limburg", year: 2022, title: "" },
   { file: "photos/netherlands-rotterdam-2.jpg", country: "Netherlands", place: "Rotterdam", year: 2023, title: "" },
