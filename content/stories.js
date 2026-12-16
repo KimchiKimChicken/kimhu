@@ -14,7 +14,6 @@
    ========================================================= */
 /* 
 const STORIES = [
-  // Sample stories — replace these with your own
   {
     id: "japan-2024",
     title: "Japan", title_nl: "Japan",
