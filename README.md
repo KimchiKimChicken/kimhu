@@ -27,6 +27,15 @@ tools/
 5. Click **Add to website**. The app copies the photo, makes the preview, adds the line to `content/photos.js`, updates the story and the photo sizes. Made a mistake? Click **Undo this**.
 6. Refresh the website to see the new photos.
 
+## Manage your photos — the "Your photos" tab
+In the same app (`tools/add-photos.html`), open the **Your photos** tab to see all photos on your website, grouped by country:
+- **Showcase** – tick to show a photo on the Showcase page.
+- **Main photo** – the big photo at the top of the Showcase page (one only).
+- **Cover of …** – the photo on that country's card (one per country).
+- **Delete** – removes the photo, its preview, its line in the list and its place in stories.
+- **Remove all sample photos** – deletes the 13 sample photos in one go.
+Click **Save changes** (or Discard changes). Made a mistake? **Undo this** puts everything back, including deleted photos. Then Commit + Push in GitHub Desktop.
+
 ## Add a photo by hand (the manual way)
 1. Export the photo as JPG, about 1920–2500 px on the longest side.
 2. Copy it into the `photos` folder, e.g. `photos/japan-kyoto-2.jpg`.
@@ -43,6 +52,9 @@ tools/
    - `title_nl` → optional Dutch caption, next to `title`.
 4. Run `tools/make-thumbs.py` (see "Fast loading"). (The Add photos app does this for you.)
 5. Delete the sample photos and their lines once you've added your own.
+
+## Groups that aren't countries (e.g. "Home")
+Use a group name as the country of a photo, e.g. `country: "Home"`. Groups are listed in `content/settings.js` under `groups` (with an optional Dutch name, e.g. "Thuis"). They get their own filter button and card (shown first), but aren't shown on the map or counted as a country.
 
 ## Photo grids
 Photos are shown in neat rows that line up on both sides. Every photo is shown whole — nothing is cropped.
