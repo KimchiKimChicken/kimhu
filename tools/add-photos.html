@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Add photos · Kim Hu Photography</title>
+<title>Add & manage photos · Kim Hu Photography</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="../code/icons/favicon.svg" type="image/svg+xml">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
@@ -61,13 +61,39 @@
   .bar{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
   .bar-in{max-width:1100px;margin:auto;padding:12px max(4vw,16px);display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
   .done{border:1px solid var(--line);border-radius:6px;padding:18px;margin-top:20px}
+  /* tabs */
+  .tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-top:8px}
+  .tabs button{border:0;border-radius:0;border-bottom:2px solid transparent;padding:12px 16px;color:var(--muted)}
+  .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+  /* manage */
+  .mtools{margin:6px 0 18px}
+  .msearch input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:2px;padding:9px 11px;min-height:44px;width:min(320px,80vw)}
+  .mgroup{margin:26px 0 8px}
+  .mgroup h3{font-weight:400;font-size:20px;margin:0 0 10px}
+  .mgroup h3 span{color:var(--muted);font-size:14px;margin-left:8px}
+  .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+  .mcard{border:1px solid var(--line);border-radius:6px;overflow:hidden;display:grid;background:var(--bg);transition:opacity .2s}
+  .mcard .th{aspect-ratio:4/3;background:var(--tile);position:relative}
+  .mcard .th img{width:100%;height:100%;object-fit:cover;display:block}
+  .mcard .badges{position:absolute;left:6px;top:6px;display:flex;gap:4px;flex-wrap:wrap}
+  .mcard .badges span{background:rgba(0,0,0,.65);color:#fff;font-size:12px;padding:2px 7px;border-radius:999px}
+  .mcard .info{padding:8px 10px 2px;font-size:14px}
+  .mcard .info small{color:var(--muted);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mcard .opts{padding:2px 10px 10px;display:grid;gap:0}
+  .mcard .opts label{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:14px;min-height:34px;cursor:pointer}
+  .mcard .opts input{width:18px;height:18px;accent-color:var(--ink)}
+  .mcard .del{margin:0 10px 10px;min-height:36px;padding:4px 12px;font-size:13px;justify-content:center}
+  .mcard.gone{opacity:.45}
+  .mcard.gone .opts{pointer-events:none}
+  .mcard.gone .del{opacity:1}
+  .mcard.changed{border-color:var(--ink)}
   .done ul{margin:8px 0 14px;padding-left:20px}
 </style>
 </head>
 <body>
 <main>
-  <h1>Add photos</h1>
-  <p class="muted">Add photos to your website in a few clicks: choose your website folder, drop your photos, fill in the details and click “Add to website”.</p>
+  <h1>Add &amp; manage photos</h1>
+  <p class="muted">Choose your website folder, then add new photos or manage the ones on your website: Showcase, covers, main photo and deleting.</p>
 
   <div id="noSupport" class="status warn" hidden>
     <p>This browser can't save files into a folder. Open this page in <b>Chrome</b> or <b>Edge</b> on a computer.</p>
@@ -84,15 +110,31 @@
     </div>
   </section>
 
-  <!-- STEP 2 -->
+  <div class="tabs" id="tabs" role="tablist" hidden>
+    <button role="tab" data-tab="add" aria-selected="true">Add photos</button>
+    <button role="tab" data-tab="manage" aria-selected="false">Your photos</button>
+  </div>
+
+  <!-- ADD -->
   <section class="step" id="step2" hidden>
-    <h2>2. Your photos</h2>
+    <h2>Add new photos</h2>
     <label class="drop" id="drop">
       <input type="file" id="files" accept="image/jpeg,image/png,image/webp" multiple>
       <b>Drop photos here</b> or click to choose (JPG, PNG or WebP)<br>
       <span class="small">Large photos (like 4K) get a web-sized copy automatically — your originals stay untouched.</span>
     </label>
     <div class="cards" id="cards"></div>
+  </section>
+
+  <!-- MANAGE -->
+  <section class="step" id="manage" hidden>
+    <h2>Your photos</h2>
+    <p class="muted small">Tick <b>Showcase</b> for photos on the Showcase page, pick one <b>Main photo</b> (the big one at the top), pick a <b>cover</b> per country, or <b>delete</b> photos. Nothing changes until you click “Save changes”.</p>
+    <div class="row mtools">
+      <label class="msearch"><input type="text" id="mq" placeholder="Search place, country or year" autocomplete="off"></label>
+      <button id="mSamples" hidden>Remove all sample photos</button>
+    </div>
+    <div id="mList"></div>
   </section>
 
   <!-- RESULT -->
@@ -106,6 +148,13 @@
     </div>
   </section>
 </main>
+
+<div class="bar" id="barM" hidden>
+  <div class="bar-in">
+    <span class="status" id="barMStatus"></span>
+    <div class="row"><button id="discardM">Discard changes</button><button class="primary" id="saveM">Save changes</button></div>
+  </div>
+</div>
 
 <div class="bar" id="bar" hidden>
   <div class="bar-in">
@@ -163,6 +212,7 @@
     const st = await readText("content/settings.js");
     const S = st ? (evalVar(st, "SITE") || {}) : {};
     site.groups = Array.isArray(S.groups) ? S.groups.filter(g => g && g.name).map(g => String(g.name)) : [];
+    site.portrait = S.portrait || "";
     site.files = new Set();
     try { for await (const [name, h] of (await root.getDirectoryHandle("photos", { create: true })).entries()) if (h.kind === "file") site.files.add(name.toLowerCase()); } catch (e) {}
   };
@@ -173,7 +223,7 @@
       await loadSite();
       $("folderStatus").className = "status ok";
       $("folderStatus").textContent = `✓ ${h.name} — ${site.photos.length} photos, ${new Set(site.photos.map(p => p.country)).size} countries${site.stories.length ? ", " + site.stories.length + " stories" : ""}`;
-      $("step2").hidden = false; saveHandle(h); fillLists(); refresh();
+      $("tabs").hidden = false; showTab(tab); saveHandle(h); fillLists(); refresh(); renderManage();
     } catch (e) {
       root = null;
       $("folderStatus").className = "status warn";
@@ -346,7 +396,7 @@
   };
 
   const refresh = () => {
-    $("bar").hidden = !items.length;
+    $("bar").hidden = !items.length || tab !== "add";
     const missing = items.filter(it => !it.country || !validYear(it.year)).length;
     $("barStatus").className = "status" + (missing ? " warn" : "");
     $("barStatus").textContent = !items.length ? "" : missing ? `${missing} photo${missing === 1 ? " needs" : "s need"} a country and year` : `${items.length} photo${items.length === 1 ? "" : "s"} ready`;
@@ -427,6 +477,7 @@
       items.forEach(it => URL.revokeObjectURL(it.url)); items = []; $("cards").innerHTML = "";
       await loadSite(); fillLists();
       $("folderStatus").textContent = `✓ ${root.name} — ${site.photos.length} photos, ${new Set(site.photos.map(p => p.country)).size} countries${site.stories.length ? ", " + site.stories.length + " stories" : ""}`;
+      renderManage();
       $("done").scrollIntoView({ behavior: "smooth" });
     } catch (e) {
       for (const p of written) await remove(p);               // leave nothing half-done
@@ -446,11 +497,183 @@
     await write("content/photos.js", lastBatch.before.photos);
     if (lastBatch.before.stories != null) await write("content/stories.js", lastBatch.before.stories);
     if (lastBatch.before.sizes != null) await write("code/photo-sizes.js", lastBatch.before.sizes);
-    lastBatch = null; await loadSite(); fillLists();
+    lastBatch = null; await loadSite(); fillLists(); renderManage();
     $("doneTitle").textContent = "Undone — your website is back to how it was.";
     $("doneList").innerHTML = ""; $("undo").textContent = "Undone";
     $("folderStatus").textContent = `✓ ${root.name} — ${site.photos.length} photos, ${new Set(site.photos.map(p => p.country)).size} countries${site.stories.length ? ", " + site.stories.length + " stories" : ""}`;
   });
+
+  /* =====================================================================
+     YOUR PHOTOS — showcase, cover, main photo, delete
+     ===================================================================== */
+  var tab = "add";
+  function showTab(t) {
+    tab = t;
+    document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
+    $("step2").hidden = t !== "add";
+    $("manage").hidden = t !== "manage";
+    refresh(); refreshM();
+  }
+  $("tabs").addEventListener("click", e => { const b = e.target.closest("button[data-tab]"); if (b) showTab(b.dataset.tab); });
+
+  const SAMPLES = ["netherlands-rotterdam-1", "netherlands-amsterdam-1", "netherlands-kinderdijk-1", "japan-kyoto-1", "japan-tokyo-1", "japan-osaka-1", "italy-rome-1", "italy-venice-1", "portugal-lisbon-1", "portugal-porto-1", "norway-lofoten-1", "norway-bergen-1", "norway-tromso-1"].map(n => "photos/" + n + ".jpg");
+  let edits = {};                                   // file → { best, cover, hero, del }
+  const cur = p => ({ best: !!p.best, cover: !!p.cover, hero: !!p.hero, del: false, ...(edits[p.file] || {}) });
+  const changed = p => { const e = edits[p.file]; if (!e) return false; return e.del || ["best", "cover", "hero"].some(k => k in e && !!e[k] !== !!p[k]); };
+  const urls = {};
+  const thumbURL = async p => {
+    if (urls[p.file]) return urls[p.file];
+    const name = p.file.split("/").pop();
+    for (const path of ["photos/thumbs/" + name, p.file]) {
+      try { const f = await (await fileHandle(path)).getFile(); return (urls[p.file] = URL.createObjectURL(f)); } catch (e) {}
+    }
+    return "";
+  };
+  const groupOrder = c => site.groups.some(g => fold(g) === fold(c)) ? 0 : 1;
+
+  function renderManage() {
+    if (!root) return;
+    const q = fold($("mq").value).trim().split(/\s+/).filter(Boolean);
+    const list = site.photos.filter(p => !q.length || q.every(w => fold([p.place, p.country, p.year, p.title].join(" ")).includes(w)));
+    const byC = {};
+    list.forEach(p => (byC[p.country || "—"] = byC[p.country || "—"] || []).push(p));
+    const order = Object.keys(byC).sort((a, b) => groupOrder(a) - groupOrder(b) || a.localeCompare(b));
+    $("mList").innerHTML = order.length ? order.map(c => `
+      <section class="mgroup"><h3>${esc(c)}<span>${byC[c].length} photo${byC[c].length === 1 ? "" : "s"}</span></h3>
+        <div class="mgrid">${byC[c].map(p => {
+          const st = cur(p), name = p.file.split("/").pop(), cid = "cov-" + slug(c);
+          return `<article class="mcard${st.del ? " gone" : ""}${changed(p) ? " changed" : ""}" data-f="${esc(p.file)}">
+            <div class="th"><img alt="" data-load="${esc(p.file)}"><div class="badges">${st.hero ? "<span>Main photo</span>" : ""}${st.best ? "<span>Showcase</span>" : ""}${st.cover ? "<span>Cover</span>" : ""}${SAMPLES.includes(p.file) ? "<span>Sample</span>" : ""}</div></div>
+            <div class="info">${esc(p.place || "—")}${p.year ? " · " + esc(p.year) : ""}<small title="${esc(name)}">${esc(p.title || name)}</small></div>
+            <div class="opts">
+              <label><input type="checkbox" data-k="best" ${st.best ? "checked" : ""}> Showcase</label>
+              <label><input type="radio" name="hero" data-k="hero" ${st.hero ? "checked" : ""}> Main photo</label>
+              <label><input type="radio" name="${cid}" data-k="cover" ${st.cover ? "checked" : ""}> Cover of ${esc(c)}</label>
+            </div>
+            <button class="del" type="button">${st.del ? "Undo delete" : "Delete"}</button>
+          </article>`;
+        }).join("")}</div></section>`).join("") : `<p class="muted">${site.photos.length ? "No photos match your search." : "No photos on your website yet."}</p>`;
+    $("mList").querySelectorAll("img[data-load]").forEach(async im => { const p = site.photos.find(x => x.file === im.dataset.load); const u = p && await thumbURL(p); if (u) im.src = u; });
+    const samplesLeft = site.photos.filter(p => SAMPLES.includes(p.file) && !cur(p).del).length;
+    $("mSamples").hidden = !samplesLeft;
+    $("mSamples").textContent = `Remove all sample photos (${samplesLeft})`;
+    refreshM();
+  }
+  const setEdit = (file, k, v) => { edits[file] = { ...(edits[file] || {}), [k]: v }; };
+  $("mList").addEventListener("change", e => {
+    const inp = e.target, card = inp.closest(".mcard"); if (!card) return;
+    const p = site.photos.find(x => x.file === card.dataset.f), k = inp.dataset.k;
+    if (k === "best") { setEdit(p.file, "best", inp.checked); if (!inp.checked && cur(p).hero) setEdit(p.file, "hero", false); }
+    if (k === "hero") {                                     // only one main photo; it is always on Showcase
+      site.photos.forEach(x => { if (x !== p && cur(x).hero) setEdit(x.file, "hero", false); });
+      setEdit(p.file, "hero", true); setEdit(p.file, "best", true);
+    }
+    if (k === "cover") {                                    // one cover per country
+      site.photos.forEach(x => { if (x !== p && x.country === p.country && cur(x).cover) setEdit(x.file, "cover", false); });
+      setEdit(p.file, "cover", true);
+    }
+    renderManage();
+  });
+  $("mList").addEventListener("click", e => {
+    const b = e.target.closest(".del"); if (!b) return;
+    const f = b.closest(".mcard").dataset.f; const p = site.photos.find(x => x.file === f);
+    setEdit(f, "del", !cur(p).del); renderManage();
+  });
+  $("mq").addEventListener("input", renderManage);
+  $("mSamples").addEventListener("click", () => { site.photos.filter(p => SAMPLES.includes(p.file)).forEach(p => setEdit(p.file, "del", true)); renderManage(); });
+  $("discardM").addEventListener("click", () => { edits = {}; renderManage(); });
+
+  function refreshM() {
+    const ch = site.photos.filter(changed), dels = ch.filter(p => cur(p).del).length;
+    $("barM").hidden = tab !== "manage" || !ch.length;
+    $("barMStatus").className = "status";
+    $("barMStatus").textContent = !ch.length ? "" : `${ch.length} photo${ch.length === 1 ? "" : "s"} changed` + (dels ? ` · ${dels} to delete` : "");
+  }
+
+  // write the photo list back, in the same style as before
+  const KEY_ORDER = ["file", "country", "place", "year", "title", "title_nl", "place_nl", "best", "cover", "hero", "focus"];
+  const lineFor = p => "  { " + KEY_ORDER.concat(Object.keys(p).filter(k => !KEY_ORDER.includes(k)))
+    .filter(k => k in p && p[k] !== undefined && p[k] !== false && !(k !== "title" && p[k] === ""))
+    .map(k => `${k}: ${typeof p[k] === "string" ? JSON.stringify(p[k]) : JSON.stringify(p[k])}`).join(", ") + " },";
+  const rewritePhotos = (text, list) => {
+    const a = text.indexOf("const PHOTOS = ["), b = text.lastIndexOf("];");
+    if (a < 0 || b < a) throw new Error("photos.js: photo list not found");
+    return text.slice(0, a) + "const PHOTOS = [\n" + list.map(lineFor).join("\n") + (list.length ? "\n" : "") + text.slice(b);
+  };
+  const removeFromStories = (text, files) => {
+    let out = text;
+    for (const f of files) {
+      const q = JSON.stringify(f).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), q1 = q.replace(/"/g, "'");
+      for (const pat of [q, q1]) {
+        out = out.replace(new RegExp(`\\s*${pat}\\s*,`, "g"), "").replace(new RegExp(`,\\s*${pat}`, "g"), "").replace(new RegExp(`${pat}`, "g"), "");
+      }
+    }
+    return out;
+  };
+
+  let lastManage = null;
+  $("saveM").addEventListener("click", async () => {
+    $("saveM").disabled = true;
+    const removed = [];                                    // {path, blob} so Undo can put files back
+    let before = null;
+    try {
+      await loadSite();
+      before = { photos: site.photosText, stories: site.storiesText, sizes: site.sizesText };
+      const keep = [], gone = [];
+      for (const p of site.photos) {
+        const st = cur(p);
+        if (st.del) { gone.push(p); continue; }
+        const q = { ...p };
+        ["best", "cover", "hero"].forEach(k => { if (st[k]) q[k] = true; else delete q[k]; });
+        keep.push(q);
+      }
+      // files of deleted photos: keep a copy in memory for Undo, then remove
+      for (const p of gone) {
+        const name = p.file.split("/").pop();
+        for (const path of [p.file, "photos/thumbs/" + name]) {
+          try { const blob = await (await fileHandle(path)).getFile(); removed.push({ path, blob }); await remove(path); } catch (e) {}
+        }
+      }
+      await write("content/photos.js", rewritePhotos(site.photosText, keep));
+      if (site.sizesText != null) { const sz = { ...site.sizes }; gone.forEach(p => delete sz[p.file]); await write("code/photo-sizes.js", sizesFile(sz)); }
+      if (site.storiesText) { const st = removeFromStories(site.storiesText, gone.map(p => p.file)); if (st !== site.storiesText) await write("content/stories.js", st); }
+      lastManage = { before, removed };
+      const nChanged = site.photos.filter(changed).length;
+      const portraitGone = gone.some(p => p.file === site.portrait);
+      $("doneTitle").textContent = `✓ Saved — ${nChanged} photo${nChanged === 1 ? "" : "s"} changed${gone.length ? `, ${gone.length} deleted` : ""}`;
+      $("doneList").innerHTML = (portraitGone ? `<li>Your portrait on the About page was one of the deleted photos — choose a new one at <code>portrait</code> in content/settings.js.</li>` : "") +
+        `<li>Next: open GitHub Desktop → Commit to main → Push origin.</li>`;
+      $("done").hidden = false; $("undo").hidden = true; $("undoM").hidden = false; $("undoM").disabled = false; $("undoM").textContent = "Undo this";
+      edits = {}; Object.values(urls).forEach(u => URL.revokeObjectURL(u)); for (const k in urls) delete urls[k];
+      await loadSite(); fillLists(); renderManage();
+      $("folderStatus").textContent = `✓ ${root.name} — ${site.photos.length} photos, ${new Set(site.photos.map(p => p.country)).size} countries${site.stories.length ? ", " + site.stories.length + " stories" : ""}`;
+      $("done").scrollIntoView({ behavior: "smooth" });
+    } catch (e) {
+      for (const r of removed) await write(r.path, r.blob);   // put everything back
+      if (before) {
+        await write("content/photos.js", before.photos);
+        if (before.stories != null) await write("content/stories.js", before.stories);
+        if (before.sizes != null) await write("code/photo-sizes.js", before.sizes);
+      }
+      $("barMStatus").className = "status warn"; $("barMStatus").textContent = "Something went wrong, nothing was changed: " + e.message;
+    } finally { $("saveM").disabled = false; }
+  });
+
+  const undoM = document.createElement("button"); undoM.id = "undoM"; undoM.hidden = true; undoM.textContent = "Undo this";
+  $("undo").after(undoM);
+  undoM.addEventListener("click", async () => {
+    if (!lastManage) return;
+    undoM.disabled = true;
+    for (const r of lastManage.removed) await write(r.path, r.blob);
+    await write("content/photos.js", lastManage.before.photos);
+    if (lastManage.before.stories != null) await write("content/stories.js", lastManage.before.stories);
+    if (lastManage.before.sizes != null) await write("code/photo-sizes.js", lastManage.before.sizes);
+    lastManage = null; await loadSite(); fillLists(); renderManage();
+    $("doneTitle").textContent = "Undone — your photos are back to how they were.";
+    $("doneList").innerHTML = ""; undoM.textContent = "Undone";
+  });
+  // the Add tab's Undo shows its own button again
+  $("save").addEventListener("click", () => { $("undo").hidden = false; undoM.hidden = true; });
 }
 </script>
 </body>

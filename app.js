@@ -214,7 +214,8 @@
   /* ---------- Showcase ---------- */
   const SAMPLE_FILES = ["netherlands-rotterdam-1", "netherlands-amsterdam-1", "netherlands-kinderdijk-1", "japan-kyoto-1", "japan-tokyo-1", "japan-osaka-1", "italy-rome-1", "italy-venice-1", "portugal-lisbon-1", "portugal-porto-1", "norway-lofoten-1", "norway-bergen-1", "norway-tromso-1"].map(n => "photos/" + n + ".jpg");
   document.querySelectorAll(".sample").forEach(el => { el.hidden = !photos.some(p => SAMPLE_FILES.includes(p.file)); });
-  const heroP = best[0] || photos[0];
+  const heroP = photos.find(p => p.hero) || best[0] || photos[0];   // the chosen main photo, else the first Showcase photo
+  const heroList = heroP ? [heroP, ...best.filter(p => p !== heroP)] : best;
   const recentN = Math.max(0, Math.min(24, +SITE.recent || 0));
   const recent = photos.slice(-recentN).reverse();
   const renderShowcase = () => {
@@ -223,7 +224,7 @@
       const first = !$("hero").firstChild;
       $("hero").innerHTML = `<img src="${esc(heroP.file)}" alt="${esc(alt(heroP))}"${dims(heroP)}${focusCss(heroP.focus)} ${first && ["", "#showcase"].includes(location.hash) ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"><figcaption>${esc(caption(heroP))}</figcaption>`;
     }
-    setGrid($("bestGrid"), best.slice(1), true);
+    setGrid($("bestGrid"), best.filter(p => p !== heroP), true);
     $("recentWrap").hidden = !(recentN && recent.length);
     if (recentN) setGrid($("recentGrid"), recent);
   };
@@ -534,7 +535,7 @@
   };
   const close = () => { $("lb").classList.remove("on"); document.body.style.overflow = ""; lastFocus && lastFocus.focus(); };
   const step = d => { lbIdx = (lbIdx + d + lbList.length) % lbList.length; show(); };
-  const listFor = el => { if (el.classList.contains("hero")) return best.length ? best : photos; const g = grids.get(el.closest(".grid")); return g ? g.list : photos; };
+  const listFor = el => { if (el.classList.contains("hero")) return heroList.length ? heroList : photos; const g = grids.get(el.closest(".grid")); return g ? g.list : photos; };
 
   document.addEventListener("click", e => {
     const f = e.target.closest(".ph, .hero"); if (!f || f.dataset.id == null) return;
