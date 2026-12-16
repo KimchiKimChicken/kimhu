@@ -35,7 +35,11 @@
     for (const a of L) for (const b of L) { const n = dn.of(a + b); if (n) REGION[n.toLowerCase()] = a + b; }
   } catch (e) {}
   const dnCache = {};
+  // Groups that aren't countries (e.g. "Home"): own filter and card, not on the map or in the country count
+  const GROUPS = (Array.isArray(SITE.groups) ? SITE.groups : []).filter(g => g && g.name);
+  const groupOf = c => GROUPS.find(g => String(g.name).trim().toLowerCase() === String(c || "").trim().toLowerCase());
   const cname = c => {
+    const g = groupOf(c); if (g) return lang === "nl" && g.name_nl ? g.name_nl : g.name;
     const k = String(c || "").trim().toLowerCase(), code = ALIAS_CODE[k] || REGION[k];
     if (!code || lang === "en" && !ALIAS_CODE[k]) return c;
     try { dnCache[lang] = dnCache[lang] || new Intl.DisplayNames([lang], { type: "region" }); return dnCache[lang].of(code) || c; } catch (e) { return c; }
@@ -47,7 +51,9 @@
   const byFile = Object.fromEntries(photos.map(p => [p.file, p]));
   const best = photos.filter(p => p.best);
   const countries = [...new Set(photos.map(p => p.country))];
-  const sortedCountries = () => countries.slice().sort((a, b) => cname(a).localeCompare(cname(b), lang));
+  const realCountries = countries.filter(c => !groupOf(c));          // without groups like "Home"
+  const sortedCountries = () => countries.filter(groupOf).sort((a, b) => cname(a).localeCompare(cname(b), lang))
+    .concat(realCountries.slice().sort((a, b) => cname(a).localeCompare(cname(b), lang)));   // groups first, then countries A–Z
   // place names: English in photos.js, Dutch from place_nl or the list in translations.js
   const PN = typeof PLACE_NAMES_NL !== "undefined" ? PLACE_NAMES_NL : {};
   const PNfold = Object.fromEntries(Object.entries(PN).map(([k, v]) => [String(k).trim().toLowerCase(), v]));
@@ -177,7 +183,7 @@
     $("siteName").textContent = SITE.name;
     $("siteTag").textContent = SITE.tagline;
     $("copy").textContent = "© " + new Date().getFullYear() + " " + SITE.name;
-    $("total").textContent = tn("photos", photos.length) + " · " + tn("footer.countries", countries.length);
+    $("total").textContent = tn("photos", photos.length) + " · " + tn("footer.countries", realCountries.length);
     const about = field(SITE, "about") || [];
     $("aboutText").innerHTML = about.map(x => "<p>" + esc(x) + "</p>").join("");
     const g = SITE.gear || {};
@@ -208,7 +214,8 @@
   /* ---------- Showcase ---------- */
   const SAMPLE_FILES = ["netherlands-rotterdam-1", "netherlands-amsterdam-1", "netherlands-kinderdijk-1", "japan-kyoto-1", "japan-tokyo-1", "japan-osaka-1", "italy-rome-1", "italy-venice-1", "portugal-lisbon-1", "portugal-porto-1", "norway-lofoten-1", "norway-bergen-1", "norway-tromso-1"].map(n => "photos/" + n + ".jpg");
   document.querySelectorAll(".sample").forEach(el => { el.hidden = !photos.some(p => SAMPLE_FILES.includes(p.file)); });
-  const heroP = best[0] || photos[0];
+  const heroP = photos.find(p => p.hero) || best[0] || photos[0];   // the chosen main photo, else the first Showcase photo
+  const heroList = heroP ? [heroP, ...best.filter(p => p !== heroP)] : best;
   const recentN = Math.max(0, Math.min(24, +SITE.recent || 0));
   const recent = photos.slice(-recentN).reverse();
   const renderShowcase = () => {
@@ -217,7 +224,7 @@
       const first = !$("hero").firstChild;
       $("hero").innerHTML = `<img src="${esc(heroP.file)}" alt="${esc(alt(heroP))}"${dims(heroP)}${focusCss(heroP.focus)} ${first && ["", "#showcase"].includes(location.hash) ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"><figcaption>${esc(caption(heroP))}</figcaption>`;
     }
-    setGrid($("bestGrid"), best.slice(1), true);
+    setGrid($("bestGrid"), best.filter(p => p !== heroP), true);
     $("recentWrap").hidden = !(recentN && recent.length);
     if (recentN) setGrid($("recentGrid"), recent);
   };
@@ -279,11 +286,11 @@
     const fact = (n, l) => `<div><b>${esc(n)}</b><span>${esc(l)}</span></div>`;
     const sp = span(photos.map(p => p.year).filter(Boolean));
     $("facts").innerHTML =
-      fact(countries.length, t("fact.country" + (countries.length === 1 ? "_one" : "_other"))) +
+      fact(realCountries.length, t("fact.country" + (realCountries.length === 1 ? "_one" : "_other"))) +
       fact(places.size, t("fact.place" + (places.size === 1 ? "_one" : "_other"))) +
       fact(photos.length, t("fact.photo" + (photos.length === 1 ? "_one" : "_other"))) +
       (sp ? fact(sp, t("fact.period")) : "") +
-      fact((Math.round(countries.length / 195 * 1000) / 10).toLocaleString(lang) + "%", t("fact.world"));
+      fact((Math.round(realCountries.length / 195 * 1000) / 10).toLocaleString(lang) + "%", t("fact.world"));
   };
   const goCountry = c => { filter = c; query = ""; $("q").value = ""; renderPhotos(); track("country/" + c, "Country: " + c, true); location.hash = "photos"; };
   $("lands").addEventListener("click", e => {
@@ -343,7 +350,7 @@
       return Object.keys(WORLD.shapes).concat(Object.keys(WORLD.dots)).find(n => n.toLowerCase() === c.trim().toLowerCase()) || null;
     };
     const visited = {}, unknown = [];
-    countries.forEach(c => { const m = mapName(c); if (m) (visited[m] = visited[m] || []).push(c); else unknown.push(c); });
+    realCountries.forEach(c => { const m = mapName(c); if (m) (visited[m] = visited[m] || []).push(c); else unknown.push(c); });
     const svg = $("map");
     svg.setAttribute("viewBox", `0 0 ${WORLD.w} ${WORLD.h}`);
     const label = m => visited[m].map(cname).join(", ");
@@ -528,7 +535,7 @@
   };
   const close = () => { $("lb").classList.remove("on"); document.body.style.overflow = ""; lastFocus && lastFocus.focus(); };
   const step = d => { lbIdx = (lbIdx + d + lbList.length) % lbList.length; show(); };
-  const listFor = el => { if (el.classList.contains("hero")) return best.length ? best : photos; const g = grids.get(el.closest(".grid")); return g ? g.list : photos; };
+  const listFor = el => { if (el.classList.contains("hero")) return heroList.length ? heroList : photos; const g = grids.get(el.closest(".grid")); return g ? g.list : photos; };
 
   document.addEventListener("click", e => {
     const f = e.target.closest(".ph, .hero"); if (!f || f.dataset.id == null) return;
