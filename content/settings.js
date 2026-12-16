@@ -9,13 +9,13 @@ const SITE = {
   // About text — taken from kimhu.me
   about: [
     "I study Architectural and Construction Engineering, class of 2028.",
-    "I started photographing in 2020 with a Samsung camera.",
+    "I started doing photography in 2020 with a Samsung camera.",
     "Feel free to look around and explore my proudest creations."
   ],
   // The About text in Dutch (shown when a visitor switches to NL)
   about_nl: [
     "Ik studeer bouwkunde en studeer af in 2028.",
-    "Ik ben in 2020 begonnen met fotograferen met een Samsung-camera."
+    "Ik ben in 2020 begonnen met fotografie met een Samsung-camera."
   ],
   gear: {
     current: ["Fujifilm X-T5", "Fujifilm XF 16-50mm f/2.8-4.8 R LM WR", "Fujifilm XF 70-300mm f/4.0-5.6 R LM OIS WR"],
@@ -23,7 +23,7 @@ const SITE = {
   },
   contactNote: "For any questions! I will reply as soon as possible.",
   contactNote_nl: "Voor al je vragen! Ik reageer zo snel mogelijk.",
-  portrait: "photos/norway-bergen-1.jpg",   // replace with a photo of yourself
+  portrait: "photos/me.jpg",   // replace with a photo of yourself
   portraitFocus: "",                         // optional, e.g. "top" to keep your face in view (works like focus below)
   email: "kim@kimhu.me",                    // shown on the About page ("" = not shown)
 

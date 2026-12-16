@@ -12,6 +12,7 @@
    text     → paragraphs in English     text_nl  → paragraphs in Dutch (optional)
    photos   → the photos in this story, in order (same file paths as in photos.js — a photo must be in photos.js to show up here)
    ========================================================= */
+/* 
 const STORIES = [
   // Sample stories — replace these with your own
   {
@@ -20,8 +21,8 @@ const STORIES = [
     country: "Japan", year: 2024,
     cover: "photos/japan-kyoto-1.jpg",
     text: [
-      "Sample story — write a few sentences about this trip here: where you went, what you saw and what you remember most.",
-      "A second paragraph is optional."
+      "My first trip to Japan was amazing. Since the moment I arrived, I was thinking about getting a real Japanese Fujifilm camera.",
+      "I "
     ],
     text_nl: [
       "Voorbeeldverhaal — schrijf hier een paar zinnen over deze reis: waar je was, wat je zag en wat je het meest is bijgebleven.",
@@ -39,3 +40,4 @@ const STORIES = [
     photos: ["photos/norway-lofoten-1.jpg", "photos/norway-bergen-1.jpg", "photos/norway-tromso-1.jpg"]
   }
 ];
+*/
