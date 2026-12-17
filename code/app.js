@@ -140,7 +140,7 @@
       ${img(p)}<figcaption>${field(p, "title") ? esc(field(p, "title")) + "<br>" : ""}${esc(caption(p))}</figcaption></figure>`;
   const layout = el => {
     const g = grids.get(el); if (!g) return;
-    const W = el.clientWidth; if (!W) return;
+    const W = el.clientWidth; if (!W) { el.dataset.w = 0; return; }   // hidden page: lay out again as soon as it is shown
     el.dataset.w = W;
     if (!g.list.length) { el.innerHTML = ""; return; }
     const gap = gapPx(), T = targetH(W, g.big), rs = g.list.map(ratioOf);

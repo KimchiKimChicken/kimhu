@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Statistics · Kim Hu Photography</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../code/icons/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  /* Same quiet look as the website and the photo app */
+  :root{--bg:#fbfbf9;--ink:#161616;--muted:#77756f;--line:#e6e4df;--tile:#efeee9;--bar:#161616;--bar2:#c9c6be;--warn:#b4442c;--land:#e4e2dc;color-scheme:light}
+  @media (prefers-color-scheme:dark){:root{--bg:#0e0e0e;--ink:#ecebe7;--muted:#8f8d87;--line:#262624;--tile:#1a1a19;--bar:#ecebe7;--bar2:#4a4945;--warn:#e58a74;--land:#262624;color-scheme:dark}}
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.55 "Jost",system-ui,sans-serif}
+  main{max-width:1160px;margin:auto;padding:clamp(24px,4vw,48px) max(4vw,16px) 96px}
+  h1{font-weight:300;font-size:clamp(32px,4.5vw,44px);line-height:1.05;margin:0 0 6px}
+  h2{font-weight:400;font-size:20px;margin:0 0 4px}
+  p{margin:0 0 10px}
+  .muted{color:var(--muted)} .small{font-size:14px}
+  a{color:inherit}
+  button{font:inherit;font-size:15px;border:1px solid var(--line);background:none;color:var(--ink);padding:8px 16px;min-height:40px;border-radius:999px;cursor:pointer}
+  button:hover{border-color:var(--ink)}
+  button.on,button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  button:disabled{opacity:.45;cursor:default}
+  :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+  input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:2px;padding:9px 11px;min-height:44px;width:100%}
+  input:focus{outline:none;border-color:var(--ink)}
+  [hidden]{display:none!important}
+  .top{display:flex;justify-content:space-between;align-items:end;gap:16px 24px;flex-wrap:wrap;margin-bottom:28px}
+  .periods{display:flex;gap:8px;flex-wrap:wrap}
+  @media (max-width:480px){.periods button{padding:8px 12px}}
+  .status{font-size:14px;color:var(--muted);margin-top:6px;min-height:1.4em}
+  .status.warn{color:var(--warn)}
+  section{border-top:1px solid var(--line);padding:28px 0}
+  .sub{font-size:14px;color:var(--muted);margin-bottom:16px}
+  .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 48px}
+  .wide{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+  .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px}
+  @media (max-width:820px){.two,.three{grid-template-columns:1fr}}
+
+  /* setup */
+  .setup{max-width:640px}
+  .setup ol{padding-left:20px;margin:8px 0 16px}
+  .setup li{margin-bottom:6px}
+  .keyrow{display:flex;gap:10px;align-items:center}
+  .keyrow button{flex:none}
+
+  /* numbers */
+  .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:20px 32px}
+  .num b{display:block;font-weight:300;font-size:clamp(30px,4vw,40px);line-height:1.1}
+  .num span{font-size:14px;color:var(--muted)}
+
+  /* chart */
+  .chart{position:relative}
+  .chart svg{display:block;width:100%;height:auto;overflow:visible}
+  .chart .bar{fill:var(--bar)}
+  .chart .bar:hover{opacity:.7}
+  .chart .axis{fill:var(--muted);font-size:12px;font-family:inherit}
+  .chart .grid{stroke:var(--line)}
+  .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:4px 9px;border-radius:3px;white-space:nowrap;transform:translate(-50%,-100%);margin-top:-8px}
+
+  /* ranked lists */
+  .list{display:grid;gap:2px;margin:0;padding:0;list-style:none}
+  .list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:5px 0}
+  .list .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .list .n{font-variant-numeric:tabular-nums;color:var(--muted);font-size:15px}
+  .list .track{grid-column:1/-1;height:4px;background:var(--tile);border-radius:2px;overflow:hidden}
+  .list .track i{display:block;height:100%;background:var(--bar)}
+  .empty{color:var(--muted);font-size:15px}
+  .more{margin-top:10px;font-size:14px;min-height:34px;padding:4px 14px}
+
+  /* country table */
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th{font-weight:400;color:var(--muted);font-size:13px;text-align:right;padding:6px 0 6px 12px;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left;padding-left:0}
+  td{padding:7px 0 7px 12px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+
+  /* photos */
+  .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+  .photo{margin:0}
+  .photo .im{position:relative;aspect-ratio:4/3;background:var(--tile);overflow:hidden;border-radius:2px}
+  .photo img{width:100%;height:100%;object-fit:cover;display:block}
+  .photo .rank{position:absolute;left:6px;top:6px;background:var(--bg);color:var(--ink);font-size:12px;padding:0 7px;border-radius:999px}
+  .photo figcaption{font-size:14px;display:flex;justify-content:space-between;gap:8px;margin-top:4px}
+  .photo figcaption span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+
+  /* visitor map */
+  .map svg{display:block;width:100%;height:auto}
+  .map path{fill:var(--land);stroke:var(--bg);stroke-width:.4}
+  .map circle{stroke:var(--bg);stroke-width:.4}
+  .legend{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-top:8px}
+  .legend i{display:inline-block;width:80px;height:8px;border-radius:2px}
+  footer{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:20px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div>
+      <h1>Statistics</h1>
+      <p class="muted" id="siteLine">Visitors of your website, from GoatCounter. Only you can see this.</p>
+    </div>
+    <div>
+      <div class="periods" id="periods" hidden>
+        <button type="button" data-d="7">7 days</button>
+        <button type="button" data-d="30" class="on">30 days</button>
+        <button type="button" data-d="90">90 days</button>
+        <button type="button" data-d="365">1 year</button>
+        <button type="button" id="reload" title="Load the newest numbers">↻</button>
+      </div>
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <!-- First time: connect to GoatCounter -->
+  <section class="setup" id="setup" hidden>
+    <h2>Connect to GoatCounter</h2>
+    <p class="muted">This app needs a key to read your statistics. You only do this once per browser.</p>
+    <ol>
+      <li>Open <a id="apiLink" href="#" target="_blank" rel="noopener">your GoatCounter API page</a> (log in if asked).</li>
+      <li>Under <b>Add new API Token</b>: give it a name (e.g. "statistics app"), tick only <b>Read statistics</b> and click <b>Add new</b>. (If it asks you to confirm your email first, do that.)</li>
+      <li>Copy the token that appears in the list and paste it here:</li>
+    </ol>
+    <div class="keyrow">
+      <input type="password" id="key" placeholder="Paste your API token" autocomplete="off" spellcheck="false">
+      <button type="button" class="primary" id="saveKey">Connect</button>
+    </div>
+    <p class="small muted" style="margin-top:10px">The key is saved in this browser only. It is not in any of your website files, so it never ends up on GitHub.</p>
+  </section>
+
+  <div id="dash" hidden>
+    <section>
+      <div class="nums">
+        <div class="num"><b id="nVisitors">–</b><span>visitors</span></div>
+        <div class="num"><b id="nPhotos">–</b><span>photos opened</span></div>
+        <div class="num"><b id="nCountries">–</b><span>countries clicked</span></div>
+        <div class="num"><b id="nSearches">–</b><span>searches</span></div>
+        <div class="num"><b id="nFrom">–</b><span>countries visitors came from</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Visitors per day</h2>
+      <div class="sub" id="chartSub"></div>
+      <div class="chart" id="chart"></div>
+    </section>
+
+    <section>
+      <h2>Most opened photos</h2>
+      <div class="sub">How many visitors opened each photo in the viewer.</div>
+      <div class="photos" id="photos"></div>
+      <button type="button" class="more" id="photosMore" hidden></button>
+    </section>
+
+    <section class="two">
+      <div>
+        <h2>Pages</h2>
+        <div class="sub">Visitors per page of your website.</div>
+        <ul class="list" id="pages"></ul>
+      </div>
+      <div>
+        <h2>Countries on your site</h2>
+        <div class="sub">Clicked on the map or a country card, and chosen as a filter on Photos.</div>
+        <div id="countries"></div>
+      </div>
+    </section>
+
+    <section class="two">
+      <div>
+        <h2>What visitors searched for</h2>
+        <div class="sub">Searches on the Photos page (3 letters or more).</div>
+        <ul class="list" id="searches"></ul>
+      </div>
+      <div>
+        <h2>Language</h2>
+        <div class="sub">Switches with the NL / EN button, and the language visitors' browsers are set to.</div>
+        <ul class="list" id="langs"></ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>Where visitors come from</h2>
+      <div class="sub">Based on their internet connection.</div>
+      <div class="two wide">
+        <div class="map" id="vmap"></div>
+        <ul class="list" id="locations"></ul>
+      </div>
+    </section>
+
+    <section class="three">
+      <div>
+        <h2>How they found you</h2>
+        <div class="sub">Websites with a link to yours.</div>
+        <ul class="list" id="refs"></ul>
+      </div>
+      <div>
+        <h2>Screen</h2>
+        <div class="sub">Phone, tablet or computer.</div>
+        <ul class="list" id="sizes"></ul>
+      </div>
+      <div>
+        <h2>Device and browser</h2>
+        <div class="sub">Operating system, then browser.</div>
+        <ul class="list" id="systems"></ul>
+        <ul class="list" id="browsers" style="margin-top:14px"></ul>
+      </div>
+    </section>
+
+    <footer>
+      <span id="updated"></span>
+      <span><a id="gcLink" href="#" target="_blank" rel="noopener">Open GoatCounter</a> · <button type="button" class="more" id="forget" style="margin:0">Disconnect this browser</button></span>
+    </footer>
+  </div>
+</main>
+
+<!-- Your website's own data: photo names, settings and the world map -->
+<script src="../content/settings.js"></script>
+<script src="../content/photos.js"></script>
+<script src="../code/world.js"></script>
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmt = n => Number(n || 0).toLocaleString("en-GB");
+  const SITE_ = typeof SITE !== "undefined" ? SITE : {};
+  const PHOTOS_ = typeof PHOTOS !== "undefined" ? PHOTOS : [];
+  const CODE = String(SITE_.goatcounter || "").trim();
+  const BASE = "https://" + CODE + ".goatcounter.com";
+  const store = {
+    get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
+  };
+  const KEY_NAME = "gc-key-" + CODE;
+  let key = store.get(KEY_NAME) || "", days = +(store.get("gc-days") || 30);
+
+  const status = (msg, warn) => { $("status").textContent = msg || ""; $("status").classList.toggle("warn", !!warn); };
+
+  if (!CODE) {
+    $("setup").hidden = false;
+    $("setup").innerHTML = '<h2>GoatCounter is not switched on</h2><p class="muted">Put your GoatCounter code at <b>goatcounter:</b> in content/settings.js, then open this page again.</p>';
+    return;
+  }
+  $("apiLink").href = BASE + "/user/api";
+  $("gcLink").href = BASE;
+  $("siteLine").textContent = "Visitors of your website, from GoatCounter (" + CODE + "). Only you can see this.";
+
+  /* ---------- talking to GoatCounter (max. 4 requests a second) ---------- */
+  class ApiError extends Error { constructor(code, msg) { super(msg); this.code = code; } }
+  let last = 0;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  async function api(path, params) {
+    const gap = 280 - (Date.now() - last); if (gap > 0) await wait(gap);
+    last = Date.now();
+    const url = BASE + "/api/v0/" + path + (params ? "?" + new URLSearchParams(params) : "");
+    let r;
+    try { r = await fetch(url, { headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" } }); }
+    catch (e) { throw new ApiError("net", "Can't reach GoatCounter. Check your internet connection and try again."); }
+    if (r.status === 429) { await wait(1500); return api(path, params); }
+    if (r.status === 401) throw new ApiError(401, "GoatCounter didn't accept this key. Make a new one and connect again.");
+    if (r.status === 403) throw new ApiError(403, "This key can't read statistics. Make a new key with \"Read statistics\" ticked.");
+    if (!r.ok) throw new ApiError(r.status, "GoatCounter answered with an error (" + r.status + "). Try again later.");
+    return r.json();
+  }
+  const iso = d => d.toISOString().replace(/\.\d+Z$/, "Z");
+  const range = () => {
+    const end = new Date(); end.setUTCMinutes(59, 59, 0);
+    const start = new Date(); start.setUTCHours(0, 0, 0, 0); start.setUTCDate(start.getUTCDate() - (days - 1));
+    return { start: iso(start), end: iso(end) };
+  };
+
+  // every path with its visitor count (pages and events), 100 at a time
+  async function allHits(rng) {
+    let hits = [], exclude = [];
+    for (let i = 0; i < 20; i++) {
+      const p = { ...rng, limit: 100 };
+      if (exclude.length) p.exclude_paths = exclude.join(",");
+      const r = await api("stats/hits", p);
+      const got = r.hits || [];
+      hits = hits.concat(got);
+      exclude = exclude.concat(got.map(h => h.path_id));
+      if (!r.more || !got.length) break;
+    }
+    return hits;
+  }
+  const list = (page, rng, limit = 20) => api("stats/" + page, { ...rng, limit }).then(r => r.stats || []).catch(e => { if (e.code === 401 || e.code === 403 || e.code === "net") throw e; return []; });
+
+  /* ---------- drawing ---------- */
+  const bars = (el, rows, opts = {}) => {
+    rows = rows.filter(r => r.n > 0);
+    if (!rows.length) { el.innerHTML = `<li class="empty">${opts.empty || "Nothing yet in this period."}</li>`; return; }
+    const max = Math.max(...rows.map(r => r.n));
+    const show = opts.limit ? rows.slice(0, opts.limit) : rows;
+    el.innerHTML = show.map(r => `<li title="${esc(r.name)}"><span class="name">${esc(r.name)}</span><span class="n">${fmt(r.n)}${opts.pct ? ` · ${Math.round(r.n / opts.pct * 100)}%` : ""}</span><span class="track"><i style="width:${(r.n / max * 100).toFixed(1)}%"></i></span></li>`).join("");
+  };
+  const clean = p => String(p || "").replace(/^\/+/, "");
+  const sum = arr => arr.reduce((a, b) => a + b, 0);
+
+  const PAGE_NAMES = { "": "Showcase (home)", "photos": "Photos", "countries": "Countries", "about": "About", "stories": "Stories" };
+
+  let chartStats = null;
+  function drawChart(stats) {
+    const el = $("chart"); chartStats = stats;
+    const data = (stats || []).map(s => ({ day: s.day, n: s.daily || 0 }));
+    if (!data.length) { el.innerHTML = '<p class="empty">Nothing yet in this period.</p>'; return; }
+    const W = Math.max(300, Math.round(el.clientWidth || 1000)), H = W < 600 ? 200 : 260, L = 36, B = 26, T = 10;   // drawn at the real width, so the text stays readable on a phone
+    const max = Math.max(1, ...data.map(d => d.n));
+    const step = Math.pow(10, Math.floor(Math.log10(max))); const top = Math.ceil(max / step) * step || 1;
+    const ticks = [0, top / 2, top].filter((v, i, a) => a.indexOf(v) === i);
+    const bw = (W - L) / data.length, gap = Math.min(4, bw * .25);
+    const y = v => T + (H - T - B) * (1 - v / top);
+    const every = Math.ceil(data.length / Math.max(3, Math.floor(W / 90)));
+    const label = d => new Date(d + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Visitors per day">
+      ${ticks.map(v => `<line class="grid" x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text class="axis" x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`).join("")}
+      ${data.map((d, i) => `<rect class="bar" data-i="${i}" x="${(L + i * bw + gap / 2).toFixed(1)}" y="${y(d.n).toFixed(1)}" width="${Math.max(1, bw - gap).toFixed(1)}" height="${(y(0) - y(d.n)).toFixed(1)}"/>`).join("")}
+      ${data.map((d, i) => i % every ? "" : `<text class="axis" x="${(L + i * bw + bw / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle">${label(d.day)}</text>`).join("")}
+    </svg><div class="tip" hidden></div>`;
+    const tip = el.querySelector(".tip"), svg = el.querySelector("svg");
+    svg.addEventListener("pointermove", e => {
+      const r = e.target.closest(".bar"); if (!r) { tip.hidden = true; return; }
+      const d = data[+r.dataset.i], box = r.getBoundingClientRect(), eb = el.getBoundingClientRect();
+      tip.textContent = new Date(d.day + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "long" }) + " · " + fmt(d.n) + (d.n === 1 ? " visitor" : " visitors");
+      tip.style.left = (box.left - eb.left + box.width / 2) + "px"; tip.style.top = (box.top - eb.top) + "px"; tip.hidden = false;
+    });
+    svg.addEventListener("pointerleave", () => { tip.hidden = true; });
+    const total = sum(data.map(d => d.n)), best = data.reduce((a, b) => b.n > a.n ? b : a, data[0]);
+    $("chartSub").textContent = best.n ? `Busiest day: ${label(best.day)} (${fmt(best.n)}). Average ${fmt(Math.round(total / data.length * 10) / 10)} a day.` : "";
+  }
+
+  // photos: "photo/<file name without extension>"
+  const byBase = {}; PHOTOS_.forEach(p => { byBase[String(p.file).split("/").pop().replace(/\.[^.]+$/, "")] = p; });
+  let photoRows = [], photosAll = false;
+  function drawPhotos() {
+    const el = $("photos"), more = $("photosMore");
+    if (!photoRows.length) { el.innerHTML = '<p class="empty">No photos opened yet in this period.</p>'; more.hidden = true; return; }
+    const show = photosAll ? photoRows : photoRows.slice(0, 12);
+    el.innerHTML = show.map((r, i) => {
+      const p = r.photo, cap = p ? [p.place, p.country].filter(Boolean).join(", ") + (p.year ? " · " + p.year : "") : r.base + " (no longer on your site)";
+      const src = p ? "../" + p.file.replace(/^photos\//, "photos/thumbs/") : "";
+      return `<figure class="photo"><div class="im">${p ? `<img loading="lazy" alt="" src="${esc(src)}" data-full="../${esc(p.file)}"${p.focus ? ` style="object-position:${esc(p.focus)}"` : ""}>` : ""}<span class="rank">${i + 1}</span></div><figcaption><span title="${esc(cap)}">${esc(cap)}</span><b>${fmt(r.n)}</b></figcaption></figure>`;
+    }).join("");
+    more.hidden = photoRows.length <= 12;
+    more.textContent = photosAll ? "Show fewer" : "Show all " + photoRows.length;
+  }
+  let cw = 0;
+  new ResizeObserver(() => { const w = $("chart").clientWidth; if (chartStats && Math.abs(w - cw) > 20) { cw = w; drawChart(chartStats); } }).observe($("chart"));
+  $("photosMore").addEventListener("click", () => { photosAll = !photosAll; drawPhotos(); });
+  document.addEventListener("error", e => {          // preview missing → try the full photo, then leave the tile empty
+    const i = e.target; if (i.tagName !== "IMG" || !i.dataset.full) return;
+    if (!i.dataset.tried) { i.dataset.tried = 1; i.src = i.dataset.full; } else i.remove();
+  }, true);
+
+  // world map of where visitors come from (GoatCounter gives country codes like "NL")
+  const MAP_NAME = { EH: "W. Sahara", US: "United States of America", CD: "Dem. Rep. Congo", DO: "Dominican Rep.", FK: "Falkland Is.", TF: "Fr. S. Antarctic Lands",
+    CI: "Côte d'Ivoire", CF: "Central African Rep.", CG: "Congo", GQ: "Eq. Guinea", SZ: "eSwatini", PS: "Palestine", MM: "Myanmar", TR: "Turkey", SB: "Solomon Is.",
+    BA: "Bosnia and Herz.", MK: "Macedonia", TT: "Trinidad and Tobago", SS: "S. Sudan", VA: "Vatican", MH: "Marshall Is.", MP: "N. Mariana Is.", VI: "U.S. Virgin Is.",
+    GS: "S. Geo. and the Is.", IO: "Br. Indian Ocean Ter.", SH: "Saint Helena", PN: "Pitcairn Is.", KY: "Cayman Is.", VG: "British Virgin Is.", TC: "Turks and Caicos Is.",
+    ST: "São Tomé and Principe", VC: "St. Vin. and Gren.", LC: "Saint Lucia", KN: "St. Kitts and Nevis", CK: "Cook Is.", PM: "St. Pierre and Miquelon",
+    WF: "Wallis and Futuna Is.", MF: "St-Martin", BL: "St-Barthélemy", PF: "Fr. Polynesia", AX: "Åland", FO: "Faeroe Is.", MO: "Macao", HK: "Hong Kong", CV: "Cabo Verde", AG: "Antigua and Barb." };
+  let regionName = c => c;
+  try { const dn = new Intl.DisplayNames(["en"], { type: "region", fallback: "none" }); regionName = c => { try { return dn.of(c) || c; } catch (e) { return c; } }; } catch (e) {}
+  const W_ = typeof WORLD !== "undefined" ? WORLD : null;
+  const mapNameOf = code => {
+    if (!W_ || !code) return null;
+    const n = MAP_NAME[code] || regionName(code);
+    return W_.shapes[n] || W_.dots[n] ? n : null;
+  };
+  function drawMap(locs) {
+    const el = $("vmap");
+    if (!W_) { el.hidden = true; return; }
+    const val = {}; locs.forEach(l => { const m = mapNameOf(String(l.id || "").slice(0, 2).toUpperCase()); if (m) val[m] = (val[m] || 0) + l.n; });
+    const max = Math.max(1, ...Object.values(val));
+    const ink = getComputedStyle(document.documentElement).getPropertyValue("--bar").trim();
+    const shade = v => `color-mix(in srgb, ${ink} ${Math.round(25 + 75 * Math.sqrt(v / max))}%, var(--land))`;
+    el.innerHTML = `<svg viewBox="0 0 ${W_.w} ${W_.h}" role="img" aria-label="Map of where visitors come from">
+      ${Object.entries(W_.shapes).map(([n, d]) => `<path d="${d}"${val[n] ? ` style="fill:${shade(val[n])}"` : ""}><title>${esc(n)}${val[n] ? " · " + fmt(val[n]) : ""}</title></path>`).join("")}
+      ${Object.entries(W_.dots || {}).filter(([n]) => val[n]).map(([n, [x, y]]) => `<circle cx="${x}" cy="${y}" r="3.2" style="fill:${shade(val[n])}"><title>${esc(n)} · ${fmt(val[n])}</title></circle>`).join("")}
+    </svg><div class="legend">fewer <i style="background:linear-gradient(90deg,color-mix(in srgb, ${ink} 25%, var(--land)),${ink})"></i> more</div>`;
+  }
+
+  /* ---------- load everything for the chosen period ---------- */
+  let loading = 0;
+  async function load() {
+    const me = ++loading;
+    status("Loading…");
+    $("periods").querySelectorAll("[data-d]").forEach(b => b.classList.toggle("on", +b.dataset.d === days));
+    const rng = range();
+    try {
+      const total = await api("stats/total", rng);
+      if (me !== loading) return;
+      $("setup").hidden = true; $("dash").hidden = false; $("periods").hidden = false;
+      drawChart(total.stats);
+      const hits = await allHits(rng);
+      const [locs, langsB, refs, sizes, systems, browsers] = [await list("locations", rng, 100), await list("languages", rng, 20), await list("toprefs", rng, 20), await list("sizes", rng), await list("systems", rng, 8), await list("browsers", rng, 8)];
+      if (me !== loading) return;
+
+      // sort the paths into their kinds
+      const kind = { page: [], photo: [], country: [], filter: [], search: [], lang: [], story: [] };
+      hits.forEach(h => {
+        const p = clean(h.path), n = h.count || 0, m = /^(photo|country|filter|search|lang)\/(.*)$/.exec(p);
+        if (m) kind[m[1]].push({ key: decodeURIComponent(m[2]), n, title: h.title });
+        else if (/^story\//.test(p)) kind.story.push({ key: p.slice(6), n, title: h.title });
+        else kind.page.push({ key: p, n, title: h.title });
+      });
+      const byN = (a, b) => b.n - a.n || String(a.name).localeCompare(String(b.name));
+
+      $("nVisitors").textContent = fmt(total.total_utc || total.total || 0);
+      $("nPhotos").textContent = fmt(sum(kind.photo.map(r => r.n)));
+      $("nCountries").textContent = fmt(sum(kind.country.map(r => r.n)));
+      $("nSearches").textContent = fmt(sum(kind.search.map(r => r.n)));
+      $("nFrom").textContent = fmt(locs.filter(l => l.count > 0 && l.id && l.id !== "(unknown)").length);
+
+      // pages (stories get their title)
+      bars($("pages"), kind.page.map(r => ({ name: PAGE_NAMES[r.key] ?? ("/" + r.key), n: r.n }))
+        .concat(kind.story.map(r => ({ name: r.title || "Story: " + r.key, n: r.n }))).sort(byN));
+
+      photoRows = kind.photo.map(r => ({ base: r.key, photo: byBase[r.key], n: r.n })).sort((a, b) => b.n - a.n); photosAll = false; drawPhotos();
+
+      // countries: clicked (map/cards) and filtered
+      const cs = {};
+      kind.country.forEach(r => { (cs[r.key] = cs[r.key] || { c: 0, f: 0 }).c += r.n; });
+      kind.filter.filter(r => r.key !== "All").forEach(r => { (cs[r.key] = cs[r.key] || { c: 0, f: 0 }).f += r.n; });
+      const crow = Object.entries(cs).sort((a, b) => (b[1].c + b[1].f) - (a[1].c + a[1].f) || a[0].localeCompare(b[0]));
+      $("countries").innerHTML = crow.length ? `<table><thead><tr><th>Country</th><th>Clicked</th><th>Filter</th></tr></thead><tbody>${crow.map(([c, v]) => `<tr><td>${esc(c)}</td><td>${fmt(v.c)}</td><td>${fmt(v.f)}</td></tr>`).join("")}</tbody></table>` : '<p class="empty">Nothing yet in this period.</p>';
+
+      bars($("searches"), kind.search.map(r => ({ name: r.key, n: r.n })).sort(byN), { limit: 15, empty: "No searches yet in this period." });
+
+      const langName = { nl: "Switched to Dutch", en: "Switched to English" };
+      const langRows = kind.lang.map(r => ({ name: langName[r.key] || r.key, n: r.n })).sort(byN)
+        .concat(langsB.map(l => ({ name: "Browser in " + (l.name || l.id || "unknown"), n: l.count })).sort(byN).slice(0, 6));
+      bars($("langs"), langRows);
+
+      const locRows = locs.map(l => ({ id: l.id, name: l.name || regionName(l.id) || "Unknown", n: l.count }));
+      bars($("locations"), locRows.sort(byN), { limit: 15, pct: sum(locRows.map(r => r.n)) });
+      drawMap(locRows);
+
+      bars($("refs"), refs.map(r => ({ name: r.name || "(direct / unknown)", n: r.count })).sort(byN), { limit: 10, empty: "No links from other websites yet." });
+      const sz = sizes.map(s => ({ name: s.name || s.id || "Unknown", n: s.count })).sort(byN);
+      bars($("sizes"), sz, { pct: sum(sz.map(r => r.n)) });
+      bars($("systems"), systems.map(s => ({ name: s.name || "Unknown", n: s.count })).sort(byN), { limit: 6 });
+      bars($("browsers"), browsers.map(s => ({ name: s.name || "Unknown", n: s.count })).sort(byN), { limit: 6 });
+
+      $("updated").textContent = "Loaded " + new Date().toLocaleString("en-GB", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) + ". Your own visits aren't counted if your IP is under \"Ignore IPs\" in GoatCounter.";
+      status("");
+    } catch (e) {
+      if (me !== loading) return;
+      if (e.code === 401 || e.code === 403) { key = ""; store.set(KEY_NAME, null); $("dash").hidden = true; $("periods").hidden = true; $("setup").hidden = false; }
+      status(e.message || "Something went wrong.", true);
+    }
+  }
+
+  /* ---------- buttons ---------- */
+  $("periods").addEventListener("click", e => {
+    const b = e.target.closest("[data-d]"); if (!b) return;
+    days = +b.dataset.d; store.set("gc-days", days); load();
+  });
+  $("reload").addEventListener("click", load);
+  const connect = () => {
+    const v = $("key").value.trim(); if (!v) { $("key").focus(); return; }
+    key = v; store.set(KEY_NAME, v); $("key").value = ""; load();
+  };
+  $("saveKey").addEventListener("click", connect);
+  $("key").addEventListener("keydown", e => { if (e.key === "Enter") connect(); });
+  $("forget").addEventListener("click", () => {
+    if (!confirm("Remove the GoatCounter key from this browser? You can connect again later with the same or a new key.")) return;
+    key = ""; store.set(KEY_NAME, null); $("dash").hidden = true; $("periods").hidden = true; $("setup").hidden = false; status("");
+  });
+
+  if (key) load(); else $("setup").hidden = false;
+})();
+</script>
+</body>
+</html>
