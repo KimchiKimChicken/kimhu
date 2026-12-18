@@ -202,7 +202,8 @@
     else {
       pt.loading = "lazy"; pt.decoding = "async";
       if (focusVal(SITE.portraitFocus)) pt.style.objectPosition = focusVal(SITE.portraitFocus);
-      pt.addEventListener("error", () => { if (pt.dataset.fellBack) noPortrait(); });   // preview and full photo both missing
+      // the first error (no preview) switches to the full photo; only a second error means both are missing
+      pt.addEventListener("error", () => { if (pt.dataset.fullFailed) noPortrait(); else if (pt.dataset.fellBack) pt.dataset.fullFailed = "pending"; });
       pt.dataset.full = SITE.portrait; pt.src = SITE.portrait.replace(/([^/]+)$/, "thumbs/$1");
     } }
   if (SITE.instagram) {

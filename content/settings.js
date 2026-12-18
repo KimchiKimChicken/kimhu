@@ -23,7 +23,7 @@ const SITE = {
   },
   contactNote: "For any questions! I will reply as soon as possible.",
   contactNote_nl: "Voor al je vragen! Ik reageer zo snel mogelijk.",
-  portrait: "photos/me.jpg",   // replace with a photo of yourself
+  portrait: "photos/me.JPG",   // replace with a photo of yourself
   portraitFocus: "",                         // optional, e.g. "top" to keep your face in view (works like focus below)
   email: "kim@kimhu.me",                    // shown on the About page ("" = not shown)
 
@@ -38,7 +38,7 @@ const SITE = {
   groups: [
   { name: "Home", name_nl: "Thuis" }
 ], 
-  language: "auto",   // "auto" = Dutch for visitors whose browser is in Dutch, otherwise English; or "en" / "nl"
+  language: "en",   // "auto" = Dutch for visitors whose browser is in Dutch, otherwise English; or "en" / "nl"
   recent: 6,          // how many photos "Recently added" shows on the Showcase page (0 = hide)
   stories: true       // true = show the Stories page (texts are in stories.js); false = no stories at all
 };
