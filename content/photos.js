@@ -102,4 +102,6 @@ const PHOTOS = [
   { file: "photos/united-kingdom-london-3.jpg", country: "United Kingdom", place: "London", year: 2021, title: "", place_nl: "Londen", focus: "46% 58%" },
   { file: "photos/home-4.jpg", country: "Home", year: 2020, title: "" },
   { file: "photos/home-5.jpg", country: "Home", year: 2020, title: "", best: true, cover: true },
+  { file: "photos/italy-sardinia-1.jpg", country: "Italy", place: "Sardinia", year: 2023, title: "" },
+  { file: "photos/netherlands-utrecht-1.jpg", country: "Netherlands", place: "Utrecht", year: 2023, title: "" },
 ];

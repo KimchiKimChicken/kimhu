@@ -91,5 +91,7 @@ const PHOTO_SIZES = {
   "photos/united-kingdom-london-2.jpg": [1600, 2400],
   "photos/united-kingdom-london-3.jpg": [1600, 2400],
   "photos/home-4.jpg": [2500, 1667],
-  "photos/home-5.jpg": [2500, 1667]
+  "photos/home-5.jpg": [2500, 1667],
+  "photos/italy-sardinia-1.jpg": [2400, 1600],
+  "photos/netherlands-utrecht-1.jpg": [2500, 1667]
 };
