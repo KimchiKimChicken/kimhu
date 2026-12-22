@@ -1,2 +1,6 @@
 # Files that stay on your computer and are never uploaded to GitHub
 tools/statistics-key.js
+
+# Private trips
+my-trips*.json
+trips-backup*.json
